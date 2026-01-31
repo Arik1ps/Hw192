@@ -5,39 +5,30 @@
   <title>Class & Homework Reminder</title>  <!-- PWA -->  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#38bdf8">  <style>
     :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --primary: #38bdf8;
-      --danger: #ef4444;
-      --text: #e5e7eb;
-      --muted: #94a3b8;
+      --bg:#0f172a;--card:#111827;--primary:#38bdf8;--danger:#ef4444;
+      --success:#22c55e;--text:#e5e7eb;--muted:#94a3b8;
     }
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      min-height: 100vh; display: flex; justify-content: center; align-items: center;
-    }
-    .card {
-      background: var(--card); padding: 24px; border-radius: 16px;
-      width: 100%; max-width: 420px;
-      box-shadow: 0 20px 40px rgba(0,0,0,.4);
-    }
-    h1 { margin-top: 0; text-align: center; }
-    p { color: var(--muted); font-size: 14px; }
-    button, select, input {
-      width: 100%; padding: 12px; margin-top: 10px;
-      border-radius: 10px; border: none; font-size: 15px;
-    }
-    button { cursor: pointer; font-weight: 600; }
-    .primary { background: var(--primary); color: #020617; }
-    .danger { background: var(--danger); color: white; }
-    .hidden { display: none; }
-    ul { padding-left: 18px; }
-    li { margin: 6px 0; }
+    *{box-sizing:border-box;font-family:system-ui,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .card{background:var(--card);padding:24px;border-radius:16px;width:100%;max-width:420px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+    h1{text-align:center;margin-top:0}
+    p{font-size:14px;color:var(--muted)}
+    button,select,input{width:100%;padding:12px;margin-top:10px;border-radius:10px;border:none;font-size:15px}
+    button{font-weight:600;cursor:pointer}
+    .primary{background:var(--primary);color:#020617}
+    .danger{background:var(--danger);color:#fff}
+    .success{background:var(--success);color:#022c22}
+    .hidden{display:none}
+    ul{list-style:none;padding:0;margin-top:10px}
+    li{background:#020617;padding:10px;border-radius:10px;margin-bottom:8px;font-size:14px}
+    .row{display:flex;gap:6px;margin-top:6px}
+    .row button{padding:6px;font-size:12px}
+    .done{text-decoration:line-through;opacity:.6}
+    .badge{text-align:center;font-size:13px;margin-top:8px}
   </style></head>
 <body><!-- HOME --><div class="card" id="home">
   <h1>📚 Reminder App</h1>
-  <p>Class routine, subject-wise homework and hourly reminders.</p>
+  <p>Routine, subject-wise homework & hourly reminders</p>
   <button class="primary" onclick="go('routine')">View Routine</button>
   <button onclick="go('homework')">Homework</button>
 </div><!-- ROUTINE --><div class="card hidden" id="routine">
@@ -52,98 +43,83 @@
   </ul>
   <button onclick="go('home')">⬅ Back</button>
 </div><!-- HOMEWORK --><div class="card hidden" id="homework">
-  <h1>📝 Homework</h1>
-  <p>Add subject-wise homework. Hourly reminder will not stop until Finish.</p>  <select id="subject">
+  <h1>📝 Homework</h1>  <select id="subject">
     <option value="">Select Subject</option>
-    <option>Economics</option>
-    <option>Political Science</option>
-    <option>ICT</option>
-    <option>History</option>
-    <option>World History</option>
-    <option>English</option>
-    <option>Bangla</option>
-    <option>Sociology</option>
-    <option>Islamic Studies</option>
-  </select>  <input id="text" placeholder="Write homework..." /><button class="primary" onclick="saveHW()">Save Homework</button> <button onclick="document.getElementById('sound').click()">🔊 Add Custom Sound</button> <button class="primary" onclick="startReminder()">Start Reminder</button> <button class="danger" onclick="stopReminder()">Finish</button>
+    <option>Economics</option><option>Political Science</option><option>ICT</option>
+    <option>History</option><option>World History</option><option>English</option>
+    <option>Bangla</option><option>Sociology</option><option>Islamic Studies</option>
+  </select>  <input id="text" placeholder="Write homework...">
+  <button class="primary" onclick="saveHW()">Save Homework</button>  <div class="badge" id="confirm"></div>
+  <div class="badge">Total Homework: <b id="count">0</b></div>  <select id="filter" onchange="render()">
+    <option value="all">All Subjects</option>
+    <option>Economics</option><option>Political Science</option><option>ICT</option>
+    <option>History</option><option>World History</option><option>English</option>
+    <option>Bangla</option><option>Sociology</option><option>Islamic Studies</option>
+  </select><button onclick="document.getElementById('sound').click()">🔊 Add Custom Sound</button> <button class="primary" onclick="startReminder()">Start Reminder</button> <button class="danger" onclick="stopReminder()">Finish</button>
 
   <ul id="list"></ul>
   <button onclick="go('home')">⬅ Back</button>
 </div><input type="file" id="sound" accept="audio/*" hidden><script>
 /* ROUTING */
-function go(id) {
-  document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-}
+function go(id){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
 
-/* HOMEWORK STORAGE */
-function saveHW() {
-  const subject = subjectEl.value;
-  const text = textEl.value;
-  if (!subject || !text) return;
+/* STORAGE */
+function getHW(){return JSON.parse(localStorage.getItem('hw')||'[]')}
+function setHW(d){localStorage.setItem('hw',JSON.stringify(d))}
 
-  const data = JSON.parse(localStorage.getItem('hw') || '[]');
-  data.push({ subject, text });
-  localStorage.setItem('hw', JSON.stringify(data));
-  textEl.value = '';
+function saveHW(){
+  if(!subject.value||!text.value) return;
+  const data=getHW();
+  data.push({subject:subject.value,text:text.value,done:false});
+  setHW(data);text.value='';
+  confirm.textContent='Homework saved ✅';
+  setTimeout(()=>confirm.textContent='',2000);
   render();
 }
 
-function render() {
-  const data = JSON.parse(localStorage.getItem('hw') || '[]');
-  list.innerHTML = '';
-  data.forEach(h => {
-    const li = document.createElement('li');
-    li.textContent = `${h.subject} → ${h.text}`;
+function toggleDone(i){const d=getHW();d[i].done=!d[i].done;setHW(d);render()}
+function delHW(i){const d=getHW();d.splice(i,1);setHW(d);render()}
+
+function render(){
+  const d=getHW();list.innerHTML='';
+  const f=filter.value;
+  d.forEach((h,i)=>{
+    if(f!=='all'&&h.subject!==f) return;
+    const li=document.createElement('li');
+    li.className=h.done?'done':'';
+    li.innerHTML=`<b>${h.subject}</b> → ${h.text}
+      <div class="row">
+        <button class="success" onclick="toggleDone(${i})">Done</button>
+        <button class="danger" onclick="delHW(${i})">Delete</button>
+      </div>`;
     list.appendChild(li);
   });
+  count.textContent=d.length;
 }
 
 /* SOUND */
-sound.onchange = e => {
-  const reader = new FileReader();
-  reader.onload = () => localStorage.setItem('sound', reader.result);
-  reader.readAsDataURL(e.target.files[0]);
-};
-
-function playSound() {
-  const s = localStorage.getItem('sound');
-  if (s) new Audio(s).play();
-}
+sound.onchange=e=>{const r=new FileReader();r.onload=()=>localStorage.setItem('sound',r.result);r.readAsDataURL(e.target.files[0])}
+function playSound(){const s=localStorage.getItem('sound');if(s)new Audio(s).play()}
 
 /* REMINDER */
 let interval;
-function startReminder() {
-  if (Notification.permission !== 'granted') Notification.requestPermission();
-
-  interval = setInterval(() => {
-    const data = JSON.parse(localStorage.getItem('hw') || '[]');
-    const msg = data.length
-      ? data.map(h => `${h.subject}: ${h.text}`).join(' • ')
-      : 'No homework added';
-
+function startReminder(){
+  if(Notification.permission!=='granted')Notification.requestPermission();
+  interval=setInterval(()=>{
+    const d=getHW();
+    const msg=d.length?d.filter(h=>!h.done).map(h=>`${h.subject}: ${h.text}`).join(' • '):'No homework';
     playSound();
-    if (Notification.permission === 'granted') {
-      new Notification('📘 Homework Reminder', { body: msg });
-    }
-  }, 60 * 60 * 1000);
+    if(Notification.permission==='granted')new Notification('📘 Homework Reminder',{body:msg});
+  },60*60*1000)
 }
-
-function stopReminder() {
-  clearInterval(interval);
-}
+function stopReminder(){clearInterval(interval)}
 
 /* INIT */
-const subjectEl = document.getElementById('subject');
-const textEl = document.getElementById('text');
-const list = document.getElementById('list');
-const sound = document.getElementById('sound');
+const subject=document.getElementById('subject'),text=document.getElementById('text'),list=document.getElementById('list');
+const confirm=document.getElementById('confirm'),count=document.getElementById('count'),filter=document.getElementById('filter');
 render();
 
 /* SERVICE WORKER */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js');
-  });
-}
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}
 </script></body>
 </html>
